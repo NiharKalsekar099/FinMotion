@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinMotion — End-to-End Video Generation Flowchart</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b0f17;
+      --bg-elev: #111827;
+      --card: #151e2e;
+      --card-hover: #1b273b;
+      --border: #263449;
+      --border-strong: #384d6b;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --code-bg: #0d131f;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --gemini: #818cf8;
+      --gemini-soft: rgba(129, 140, 248, 0.14);
+      --tts: #f59e0b;
+      --tts-soft: rgba(245, 158, 11, 0.14);
+      --remotion: #34d399;
+      --remotion-soft: rgba(52, 211, 153, 0.14);
+      --local: #a78bfa;
+      --local-soft: rgba(167, 139, 250, 0.14);
+      --danger: #fb7185;
+      --connector: #475569;
+      --connector-active: #38bdf8;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --code-bg: #f1f5f9;
+      --primary: #0284c7;
+      --primary-soft: rgba(2, 132, 199, 0.1);
+      --gemini: #4f46e5;
+      --gemini-soft: rgba(79, 70, 229, 0.1);
+      --tts: #d97706;
+      --tts-soft: rgba(217, 119, 6, 0.1);
+      --remotion: #059669;
+      --remotion-soft: rgba(5, 150, 105, 0.1);
+      --local: #7c3aed;
+      --local-soft: rgba(124, 58, 237, 0.1);
+      --danger: #e11d48;
+      --connector: #94a3b8;
+      --connector-active: #0284c7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls-bar {
+      max-width: 1380px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+    }
+    .sim-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .sim-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sim-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .segmented button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented button.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .chip-toggle input {
+      accent-color: var(--primary);
+      margin: 0;
+    }
+    .chip-toggle.checked {
+      border-color: var(--primary);
+      color: var(--fg);
+      background: var(--primary-soft);
+    }
+    .theme-btn {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); }
+
+    .cmd-preview {
+      max-width: 1380px;
+      margin: 10px auto 0;
+      padding: 0 24px;
+    }
+    .cmd-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cmd-stats {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .cmd-stats strong { color: var(--fg); }
+
+    .workspace {
+      max-width: 1380px;
+      margin: 18px auto 48px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+      .inspector { position: static !important; }
+    }
+
+    /* Flowchart column */
+    .flow-column {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .node-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.2s ease, background 0.14s ease;
+      position: relative;
+    }
+    .node-card:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+    .node-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .node-card.bypassed {
+      opacity: 0.36;
+      border-style: dashed;
+    }
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill-local { background: var(--local-soft); color: var(--local); }
+    .pill-gemini { background: var(--gemini-soft); color: var(--gemini); }
+    .pill-tts { background: var(--tts-soft); color: var(--tts); }
+    .pill-remotion { background: var(--remotion-soft); color: var(--remotion); }
+
+    .status-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .status-tag.active-path { color: var(--primary); }
+    .status-tag.skipped-path { color: var(--muted); }
+
+    .node-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .node-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .node-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .artifact-chip {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .retry-chip {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--danger);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Connectors & Branches */
+    .connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 0;
+      color: var(--connector-active);
+      transition: opacity 0.2s ease;
+    }
+    .connector.dim {
+      opacity: 0.3;
+      color: var(--connector);
+    }
+    .connector-label {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 0 8px;
+    }
+
+    .branch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .branch-grid { grid-template-columns: 1fr; }
+    }
+
+    .decision-banner {
+      align-self: center;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg);
+      margin: 2px 0 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Inspector sidebar */
+    .inspector {
+      position: sticky;
+      top: 76px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .inspector-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .inspector h2 {
+      margin: 6px 0 4px;
+      font-size: 17px;
+    }
+    .inspector-section {
+      margin-bottom: 14px;
+    }
+    .inspector-section h3 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .inspector-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--fg);
+    }
+    .inspector-list li { margin-bottom: 5px; }
+    .kv-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .scene-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">FINMOTION PIPELINE</span>
+        <div>
+          <h1>End-to-End Video Generation Flowchart</h1>
+          <p class="subtitle">Audio-Master-Clock Architecture · Topic Prompt → Grounded Script → Storyboard → Timed TTS → 30fps Remotion MP4</p>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">Switch to Light Theme</button>
+    </div>
+  </header>
+
+  <section class="controls-bar" aria-label="Pipeline Path Simulator">
+    <div class="sim-panel">
+      <div class="sim-group">
+        <span class="sim-label">CLI Command:</span>
+        <div class="segmented" role="tablist">
+          <button type="button" class="active" data-mode="generate">generate</button>
+          <button type="button" data-mode="resume">resume</button>
+          <button type="button" data-mode="render">render</button>
+        </div>
+      </div>
+
+      <div class="sim-group" id="flagControls">
+        <span class="sim-label">Flags &amp; State:</span>
+        <label class="chip-toggle" id="lblNoResearch">
+          <input type="checkbox" id="chkNoResearch" />
+          <code>--no-research</code>
+        </label>
+        <label class="chip-toggle" id="lblNoSkit">
+          <input type="checkbox" id="chkNoSkit" />
+          <code>--no-skit</code>
+        </label>
+        <label class="chip-toggle" id="lblPlanOnly">
+          <input type="checkbox" id="chkPlanOnly" />
+          <code>--plan-only</code>
+        </label>
+        <label class="chip-toggle" id="lblCacheHit">
+          <input type="checkbox" id="chkCacheHit" />
+          <span><code>.speech/</code> Cache Hit</span>
+        </label>
+        <label class="chip-toggle" id="lblFinalQuality">
+          <input type="checkbox" id="chkFinalQuality" />
+          <code>--quality final</code>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="cmd-preview">
+    <div class="cmd-box">
+      <code id="cliPreviewText">npm run generate -- --topic "How Costco profits from memberships"</code>
+      <div class="cmd-stats">
+        <span>Gemini Calls: <strong id="statGemini">3</strong></span>
+        <span>ElevenLabs Calls: <strong id="statTTS">1</strong></span>
+        <span>Output: <strong id="statOutput">540×960 draft.mp4</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <div class="flow-column" id="flowContainer">
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:var(--local)"></span>Local TS / Zod / Lock</span>
+        <span class="legend-item"><span class="dot" style="background:var(--gemini)"></span>Gemini API (@google/genai)</span>
+        <span class="legend-item"><span class="dot" style="background:var(--tts)"></span>ElevenLabs Timed TTS</span>
+        <span class="legend-item"><span class="dot" style="background:var(--remotion)"></span>Remotion + FFmpeg</span>
+        <span class="legend-item">Click any stage node to inspect files, schemas &amp; invariants →</span>
+      </div>
+
+      <!-- Stage 01 -->
+      <div class="node-card selected" data-stage="s1">
+        <div class="node-top">
+          <span class="stage-pill pill-local">STAGE 01 · CLI &amp; LOCK</span>
+          <span class="status-tag active-path" data-status="s1">● Active</span>
+        </div>
+        <h3 class="node-title">CLI Flag Parsing, Zod Validation &amp; Crash-Safe PID Lock</h3>
+        <p class="node-desc">Parses CLI args (or TTY prompt), validates <code>inputSchema</code> fail-fast, claims exclusive <code>.active</code> lock (recovering dead <code>ESRCH</code> PIDs), and initializes atomic checkpoints.</p>
+        <div class="node-meta">
+          <span class="artifact-chip">src/cli.ts</span>
+          <span class="artifact-chip">run.ts :: claimRun()</span>
+          <span class="artifact-chip">runs/run-&lt;id&gt;/input.json</span>
+          <span class="artifact-chip">manifest.json</span>
+        </div>
+      </div>
+
+      <div class="connector" id="connAfterS1">
+        <svg width="16" height="22" viewBox="0 0 16 22"><path d="M8 0v16m-4-4l4 5 4-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="decision-banner" id="bannerResearch">◆ Decision: Is <code>--no-research</code> passed (or <code>mode === "render"</code>)?</div>
+
+      <!-- Stage 02 Branch -->
+      <div class="branch-grid">
+        <div class="node-card" data-stage="s2a">
+          <div class="node-top">
+            <span class="stage-pill pill-gemini">STAGE 02A · GEMINI SEARCH</span>
+            <span class="status-tag active-path" data-status="s2a">● Default Path</span>
+          </div>
+          <h3 class="node-title">Google Search Grounding &amp; Citation Extraction</h3>
+          <p class="node-desc">Isolated Gemini call with <code>tools: [{googleSearch: {}}]</code>. Deduplicates HTTP(S) grounding URLs via <code>extractSources()</code>.</p>
+          <div class="node-meta">
+            <span class="artifact-chip">providers.ts :: research()</span>
+            <span class="artifact-chip">research.json</span>
+            <span class="artifact-chip">sources.json</span>
+          </div>
+        </div>
+
+        <div class="node-card bypassed" data-stage="s2b">
+          <div class="node-top">
+            <span class="stage-pill pill-local">STAGE 02B · OFFLINE BRIEF</span>
+            <span class="status-tag skipped-path" data-status="s2b">○ Bypassed</span>
+          </div>
+          <h3 class="node-title">Ungrounded Fallback Brief (<code>--no-research</code>)</h3>
+          <p class="node-desc">Skips Google Search tool quota; writes explicit fallback brief with empty <code>sources: []</code> so downstream stages run unchanged.</p>
+          <div class="node-meta">
+            <span class="artifact-chip">research.json</span>
+            <span class="artifact-chip">0 Gemini Search Calls</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="connector" id="connAfterS2">
+        <svg width="16" height="24" viewBox="0 0 16 24"><path d="M8 0v18m-4-4l4 5 4-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Stage 03 -->
+      <div class="node-card" data-stage="s3">
+        <div class="node-top">
+          <span class="stage-pill pill-gemini">STAGE 03 · SCRIPT &amp; TOKENIZER</span>
+          <span class="status-tag active-path" data-status="s3">● Active</span>
+        </div>
+        <h3 class="node-title">Word-Budgeted Scriptwriter &amp; Abbreviation-Safe Sentence Locking</h3>
+        <p class="node-desc"><code>wordBudgetForDuration()</code> calibrates spoken length (~2.75 words/s + 0.5s hold). Writes TTS-friendly words, then <code>segmentScript()</code> locks <code>[start, end]</code> char offsets and <code>SHA-256</code> hash.</p>
+        <div class="node-meta">
+          <span class="retry-chip">↺ Up to 3 word-budget attempts</span>
+          <span class="artifact-chip">narration.txt</span>
+          <span class="artifact-chip">segments.json</span>
+        </div>
+      </div>
+
+      <div class="connector" id="connAfterS3">
+        <svg width="16" height="24" viewBox="0 0 16 24"><path d="M8 0v18m-4-4l4 5 4-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Stage 04 -->
+      <div class="node-card" data-stage="s4">
+        <div class="node-top">
+          <span class="stage-pill pill-gemini">STAGE 04 · STORYBOARD DIRECTOR</span>
+          <span class="status-tag active-path" data-status="s4">● Active</span>
+        </div>
+        <h3 class="node-title">DFA-Slimmed JSON Storyboarding &amp; Local Zod Diversity Gate</h3>
+        <p class="node-desc"><span id="s4DescMode">Assigns <code>s1</code> to <code>skit_hook</code> (2-stick-figure cold open) and <code>s2..sN</code> to 6 infographic archetypes</span> with a 0-based <code>wordIndex</code> trigger cue per segment.</p>
+        <div class="node-meta">
+          <span class="retry-chip">↺ Up to 3 Zod repair attempts</span>
+          <span class="artifact-chip">geminiJsonSchema()</span>
+          <span class="artifact-chip">validateStoryboard()</span>
+          <span class="artifact-chip">storyboard.json</span>
+        </div>
+      </div>
+
+      <div class="connector" id="connAfterS4">
+        <svg width="16" height="22" viewBox="0 0 16 22"><path d="M8 0v16m-4-4l4 5 4-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="decision-banner" id="bannerPlanOrSpeech">◆ Decision: <code>--plan-only</code> exit vs. Content-Addressed Speech Cache</div>
+
+      <!-- Stage 05 Branch -->
+      <div class="branch-grid">
+        <div class="node-card" data-stage="s5a">
+          <div class="node-top">
+            <span class="stage-pill pill-tts">STAGE 05A · ELEVENLABS API</span>
+            <span class="status-tag active-path" data-status="s5a">● Cache Miss</span>
+          </div>
+          <h3 class="node-title">Character-Timestamped TTS Synthesis</h3>
+          <p class="node-desc">Writes exclusive <code>pending</code> double-charge guard, calls <code>/with-timestamps</code> (<code>mp3_44100_128</code>), caches under <code>runs/.speech/&lt;sha256&gt;/</code>, and decodes MP3.</p>
+          <div class="node-meta">
+            <span class="artifact-chip">timedSpeech()</span>
+            <span class="artifact-chip">voiceover.mp3</span>
+            <span class="artifact-chip">alignment.json</span>
+          </div>
+        </div>
+
+        <div class="node-card bypassed" data-stage="s5b">
+          <div class="node-top">
+            <span class="stage-pill pill-local">STAGE 05B · ZERO-CREDIT PATH</span>
+            <span class="status-tag skipped-path" data-status="s5b">○ Standby</span>
+          </div>
+          <h3 class="node-title" id="s5bTitle">SHA-256 Speech Cache Hit / <code>--plan-only</code> Exit</h3>
+          <p class="node-desc" id="s5bDesc">Reuses <code>runs/.speech/&lt;sha256&gt;/timed.json</code> without calling ElevenLabs—or exits cleanly at <code>stage: "planned"</code> when <code>--plan-only</code> is set.</p>
+          <div class="node-meta">
+            <span class="artifact-chip">0 ElevenLabs Credits</span>
+            <span class="artifact-chip">runs/.speech/</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="connector" id="connAfterS5">
+        <svg width="16" height="24" viewBox="0 0 16 24"><path d="M8 0v18m-4-4l4 5 4-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Stage 06 -->
+      <div class="node-card" data-stage="s6">
+        <div class="node-top">
+          <span class="stage-pill pill-local">STAGE 06 · AUDIO-TO-FRAME COMPILER</span>
+          <span class="status-tag active-path" data-status="s6">● Active</span>
+        </div>
+        <h3 class="node-title">Master-Clock Character Alignment → 30fps Frame &amp; Cue Compiler</h3>
+        <p class="node-desc">Probes real MP3 duration via <code>ffprobe</code>, reconciles character spans (including <code>normalizeToken()</code> number expansions), and computes drift-free 30fps <code>frame</code> cuts &amp; <code>cue</code> triggers.</p>
+        <div class="node-meta">
+          <span class="artifact-chip">lesson.ts :: compile()</span>
+          <span class="artifact-chip">words.json</span>
+          <span class="artifact-chip">timeline.json</span>
+        </div>
+      </div>
+
+      <div class="connector" id="connAfterS6">
+        <svg width="16" height="24" viewBox="0 0 16 24"><path d="M8 0v18m-4-4l4 5 4-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Stage 07 -->
+      <div class="node-card" data-stage="s7">
+        <div class="node-top">
+          <span class="stage-pill pill-remotion">STAGE 07 · REMOTION &amp; FFMPEG GATE</span>
+          <span class="status-tag active-path" data-status="s7">● Active</span>
+        </div>
+        <h3 class="node-title">Parallel Headless Chromium Render, 4-Way Verification &amp; Atomic Publish</h3>
+        <p class="node-desc">Bundles pure React scenes (<code>ExplainerVideo.tsx</code>), renders H.264 + AAC across 4 workers into <code>.partial.mp4</code>, verifies codecs/frames/PCM peak &ge; 80/rawvideo decode, and promotes atomically.</p>
+        <div class="node-meta">
+          <span class="artifact-chip">media.ts :: renderRun()</span>
+          <span class="artifact-chip" id="chipMp4Out">draft.mp4 (540×960)</span>
+          <span class="artifact-chip">out/generated-*.mp4</span>
+          <span class="artifact-chip">report.json</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inspector Panel -->
+    <aside class="inspector" id="inspectorPanel" aria-live="polite">
+      <div class="inspector-header">
+        <span class="stage-pill pill-local" id="insBadge">STAGE 01 · CLI &amp; LOCK</span>
+        <h2 id="insTitle">CLI Flag Parsing, Zod Validation &amp; PID Lock</h2>
+        <code id="insSource">src/cli.ts → src/pipeline/run.ts :: claimRun()</code>
+      </div>
+
+      <div class="inspector-section">
+        <h3>How This Stage Works</h3>
+        <ul class="inspector-list" id="insBullets"></ul>
+      </div>
+
+      <div class="inspector-section">
+        <h3>Inputs &amp; Persisted Checkpoints</h3>
+        <div class="kv-box" id="insIO"></div>
+      </div>
+
+      <div class="inspector-section">
+        <h3>Key Invariant / Guardrail</h3>
+        <p style="margin:0;font-size:13px;color:var(--muted)" id="insGuard"></p>
+      </div>
+
+      <div class="inspector-section" id="insScenesWrap" style="display:none">
+        <h3>7 Supported Visual Scene Archetypes</h3>
+        <div class="scene-grid">
+          <span class="artifact-chip">skit_hook (s1 stick-figure cold open)</span>
+          <span class="artifact-chip">headline_hook</span>
+          <span class="artifact-chip">stat_callout</span>
+          <span class="artifact-chip">bar_chart</span>
+          <span class="artifact-chip">line_trend</span>
+          <span class="artifact-chip">comparison</span>
+          <span class="artifact-chip">process_flow</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const STAGE_DETAILS = {
+      s1: {
+        badge: 'STAGE 01 · CLI & LOCK',
+        badgeClass: 'pill-local',
+        title: 'CLI Flag Parsing, Zod Validation & PID Lock',
+        source: 'src/cli.ts → src/pipeline/run.ts :: claimRun()',
+        bullets: [
+          'Parses generate, resume, or render CLI commands; prompts interactively via readline if TTY has no --topic.',
+          'Validates topic (3..2000 chars), duration (10..60s, default 25s), voice, theme, quality, skit, and research with Zod before reading .env.',
+          'Acquires runs/run-<uuid>/.active with exclusive {flag: "wx"}. If EEXIST, probes process.kill(pid, 0) under a .recovering mutex and reclaims dead ESRCH locks.',
+          'Persists input.json and manifest.json atomically using temp file + renameSync.'
+        ],
+        io: [
+          ['Input', 'CLI flags / existing run-<uuid>'],
+          ['Writes', '.active, input.json, manifest.json'],
+          ['Fast-Path', 'mode === "render" jumps directly to Stage 07']
+        ],
+        guard: 'Fail-fast validation rejects malformed flags before any Gemini or ElevenLabs API call can be made; .active is always cleaned up in a finally block.'
+      },
+      s2a: {
+        badge: 'STAGE 02A · GEMINI SEARCH',
+        badgeClass: 'pill-gemini',
+        title: 'Google Search Grounding & Citation Extraction',
+        source: 'src/pipeline/providers.ts :: gemini().research()',
+        bullets: [
+          'Skipped automatically on resume if runs/run-<uuid>/research.json already exists on disk.',
+          'Runs an isolated Gemini generateContent() call with tools: [{googleSearch: {}}] so tool execution never conflicts with JSON-schema constrained decoding.',
+          'extractSources() inspects groundingMetadata.groundingChunks, validates HTTP(S) URLs, deduplicates URIs, and falls back to hostname titles.'
+        ],
+        io: [
+          ['Input', 'lesson.topic'],
+          ['Model', 'GEMINI_RESEARCH_MODEL || GEMINI_MODEL'],
+          ['Writes', 'research.json, sources.json']
+        ],
+        guard: 'Decoupling search grounding into Stage 02 prevents LLM hallucination of financial stats while keeping Stage 04 JSON grammar deterministic.'
+      },
+      s2b: {
+        badge: 'STAGE 02B · OFFLINE BRIEF',
+        badgeClass: 'pill-local',
+        title: 'Ungrounded Fallback Brief (--no-research)',
+        source: 'src/pipeline/run.ts (lines 110–118)',
+        bullets: [
+          'Activated when --no-research is passed on the CLI (sets lesson.research = false).',
+          'Writes a deterministic ResearchRecord instructing Gemini to rely on established economic/financial facts with empty queries and sources arrays.',
+          'Useful when AI Studio free-tier Google Search grounding quota returns HTTP 429.'
+        ],
+        io: [
+          ['Input', '--no-research flag'],
+          ['Gemini Calls', '0'],
+          ['Writes', 'research.json, sources.json (empty)']
+        ],
+        guard: 'Produces the exact same researchRecordSchema contract on disk so Stages 03–07 execute without special-case branching.'
+      },
+      s3: {
+        badge: 'STAGE 03 · SCRIPT & TOKENIZER',
+        badgeClass: 'pill-gemini',
+        title: 'Word-Budgeted Scriptwriter & Sentence Locking',
+        source: 'providers.ts :: script() → lesson.ts :: segmentScript()',
+        bullets: [
+          'wordBudgetForDuration(seconds) targets ~2.75 spoken words/sec leaving a 0.5s visual end hold (e.g., 25s → 54–77 words, capped at 150 words for 60s).',
+          'When skit is enabled (default), prompts for a relatable 11–15 word human/market cold-open sentence on s1.',
+          'Writes numbers and symbols as clean spoken words ("4.8 billion dollars", "fourteen percent") with up to 3 word-count feedback retries.',
+          'segmentScript() scans \\S+ tokens with exact [start, end] character offsets without false sentence splits on U.S., vs., Inc., initials, or decimals.'
+        ],
+        io: [
+          ['Input', 'topic, duration, research.brief, skit'],
+          ['Writes', 'narration.txt, segments.json'],
+          ['Integrity', 'manifest.narrationHash = SHA-256(text)']
+        ],
+        guard: 'Every word stores exact character indices (text.slice(w.start, w.end) === w.text), locking the text contract before storyboarding and TTS.'
+      },
+      s4: {
+        badge: 'STAGE 04 · STORYBOARD DIRECTOR',
+        badgeClass: 'pill-gemini',
+        title: 'DFA-Slimmed Storyboard & Zod Repair Loop',
+        source: 'providers.ts :: geminiJsonSchema() → lesson.ts :: validateStoryboard()',
+        bullets: [
+          'geminiJsonSchema() strips min/max numeric and length bounds from z.toJSONSchema(storyboardSchema) to avoid Gemini HTTP 400 DFA grammar state explosion.',
+          'Maps s1..sN 1:1 to visual scenes: mandatory skit_hook on s1 when skit=true (two stick figures + cause-and-effect dialogue), and 6 data/layout scenes for s2..sN.',
+          'validateStoryboard() checks segment order, wordIndex bounds, chart array bounds, >= 3 distinct scene types (when >= 4 segments), and < 3 identical types in a row—retrying up to 3 times with error feedback.'
+        ],
+        io: [
+          ['Input', 'segments.json, research.brief, skit'],
+          ['Writes', 'storyboard.json'],
+          ['Scene Union', '7 strict Zod scene schemas']
+        ],
+        guard: 'Zero ElevenLabs TTS credits are ever spent until every scene, chart bound, and wordIndex trigger cue passes local Zod validation.',
+        showScenes: true
+      },
+      s5a: {
+        badge: 'STAGE 05A · ELEVENLABS API',
+        badgeClass: 'pill-tts',
+        title: 'Character-Timestamped Speech Synthesis',
+        source: 'src/pipeline/providers.ts :: timedSpeech()',
+        bullets: [
+          'Computes SHA-256([text, voiceId, modelId, "mp3_44100_128"]) under runs/.speech/.',
+          'Creates an exclusive pending lock file before POST /v1/text-to-speech/{voice}/with-timestamps to prevent accidental double-charging on timeouts/5xx (auto-clears on HTTP 4xx).',
+          'Saves raw character start/end timestamp arrays to alignment.json and decodes base64 MP3 audio to voiceover.mp3.'
+        ],
+        io: [
+          ['Input', 'narration.txt, ELEVENLABS_*_VOICE_ID'],
+          ['Cache Path', 'runs/.speech/<sha256>/timed.json'],
+          ['Writes', 'voiceover.mp3, alignment.json']
+        ],
+        guard: 'Audio is synthesized from the locked narration first so real spoken timestamps—not LLM guesses—drive every video frame cut.'
+      },
+      s5b: {
+        badge: 'STAGE 05B · ZERO-CREDIT PATH',
+        badgeClass: 'pill-local',
+        title: 'Content-Addressed Cache Hit or --plan-only Exit',
+        source: 'src/pipeline/run.ts (lines 166–205)',
+        bullets: [
+          'If --plan-only is active, records manifest.stage = "planned", prints storyboard.json + sources.json paths, and exits cleanly.',
+          'Otherwise, if runs/.speech/<sha256>/timed.json already exists for identical text + voice + model, loads cached audio & timestamps with 0 API calls (manifest.speechCacheHit = true).'
+        ],
+        io: [
+          ['Input', 'SHA-256 speech key or --plan-only'],
+          ['ElevenLabs Calls', '0'],
+          ['Writes', 'manifest.json (or cached voiceover.mp3)']
+        ],
+        guard: 'Allows free storyboard iteration (--plan-only) and zero-cost re-compilation or theme/storyboard tweaks when narration text is unchanged.'
+      },
+      s6: {
+        badge: 'STAGE 06 · AUDIO-TO-FRAME COMPILER',
+        badgeClass: 'pill-local',
+        title: 'Audio-Master-Clock to 30fps Frame Compiler',
+        source: 'src/pipeline/lesson.ts :: compile()',
+        bullets: [
+          'Measures decoded MP3 duration via ffprobe (0 < seconds <= 60) and checks monotonic character_start_times_seconds / character_end_times_seconds.',
+          'Maps each word span [start, end] in O(1) when characters.join("") === text, or reconciles spoken expansions ("14%" → "fourteen percent") via normalizeToken().',
+          'Converts timestamps to 30fps frames: frame = i === 0 ? 0 : Math.round(first.start * 30), cue = Math.round(cue.start * 30), plus 15-frame (0.5s) ending hold.'
+        ],
+        io: [
+          ['Input', 'narration.txt, segments, storyboard, alignment, mp3Seconds'],
+          ['Writes', 'words.json, timeline.json'],
+          ['Ceiling', 'frames = Math.min(1800, ceil(s * 30) + 15)']
+        ],
+        guard: 'Eliminates cumulative scene drift: every cut and visual emphasis pop (cueAge) is anchored directly to spoken syllable timestamps.'
+      },
+      s7: {
+        badge: 'STAGE 07 · REMOTION & FFMPEG GATE',
+        badgeClass: 'pill-remotion',
+        title: 'Parallel Remotion Render & 4-Way Verification',
+        source: 'src/pipeline/media.ts :: renderRun() → ExplainerVideo.tsx',
+        bullets: [
+          'Copies only voiceover.mp3 into isolated runs/run-<id>/media/ publicDir (keeping .env & source private) and bundles src/index.ts.',
+          'Renders pure deterministic React frames across 4 headless Chromium workers into <quality>.partial.mp4 (540×960 draft or 1080×1920 final @ 30fps H.264/AAC).',
+          '4-Way Gate: (1) ffprobe codec/fps/dimensions/frame-count check, (2) audio duration match, (3) verifySound() 8kHz PCM peak >= 80, (4) full rawvideo decode (-xerror).',
+          'Atomically renames .partial.mp4 → <quality>.mp4, copies to out/generated-<quality>.mp4, and saves report.json.'
+        ],
+        io: [
+          ['Input', 'timeline.json, media/voiceover.mp3'],
+          ['Writes', 'draft.mp4 / final.mp4, report.json'],
+          ['Shared Copy', 'out/generated-<quality>.mp4']
+        ],
+        guard: 'A silent audio track, truncated stream, or single corrupt H.264 frame fails verification before .partial.mp4 can ever overwrite a good video.'
+      }
+    };
+
+    const state = {
+      mode: 'generate',
+      noResearch: false,
+      noSkit: false,
+      planOnly: false,
+      cacheHit: false,
+      finalQuality: false,
+      selectedStage: 's1'
+    };
+
+    function selectStage(id) {
+      state.selectedStage = id;
+      document.querySelectorAll('.node-card').forEach(el => {
+        el.classList.toggle('selected', el.dataset.stage === id);
+      });
+      const d = STAGE_DETAILS[id];
+      const badge = document.getElementById('insBadge');
+      badge.textContent = d.badge;
+      badge.className = 'stage-pill ' + d.badgeClass;
+      document.getElementById('insTitle').textContent = d.title;
+      document.getElementById('insSource').textContent = d.source;
+      document.getElementById('insBullets').innerHTML = d.bullets.map(b => `<li>${b}</li>`).join('');
+      document.getElementById('insIO').innerHTML = d.io
+        .map(([k, v]) => `<div class="kv-row"><span style="color:var(--muted)">${k}</span><code>${v}</code></div>`)
+        .join('');
+      document.getElementById('insGuard').textContent = d.guard;
+      document.getElementById('insScenesWrap').style.display = d.showScenes ? 'block' : 'none';
+    }
+
+    function updateSimulation() {
+      const isRenderOnly = state.mode === 'render';
+      const isResume = state.mode === 'resume';
+
+      // Disable irrelevant toggles in render mode
+      ['chkNoResearch', 'chkNoSkit', 'chkPlanOnly', 'chkCacheHit'].forEach(id => {
+        const el = document.getElementById(id);
+        el.disabled = isRenderOnly;
+        el.parentElement.style.opacity = isRenderOnly ? '0.45' : '1';
+      });
+
+      const activeStages = new Set(['s1']);
+      if (isRenderOnly) {
+        activeStages.add('s7');
+      } else {
+        activeStages.add(state.noResearch ? 's2b' : 's2a');
+        activeStages.add('s3');
+        activeStages.add('s4');
+        if (state.planOnly) {
+          activeStages.add('s5b');
+        } else {
+          activeStages.add(state.cacheHit ? 's5b' : 's5a');
+          activeStages.add('s6');
+          activeStages.add('s7');
+        }
+      }
+
+      document.querySelectorAll('.node-card').forEach(card => {
+        const id = card.dataset.stage;
+        const active = activeStages.has(id);
+        card.classList.toggle('bypassed', !active);
+        const tag = card.querySelector('[data-status]');
+        if (tag) {
+          if (active) {
+            tag.className = 'status-tag active-path';
+            tag.textContent = isResume && id !== 's1' && id !== 's7' ? '● Checkpoint / Resume' : '● Active Path';
+          } else {
+            tag.className = 'status-tag skipped-path';
+            tag.textContent = '○ Bypassed';
+          }
+        }
+      });
+
+      document.getElementById('s4DescMode').innerHTML = state.noSkit
+        ? 'Maps all segments <code>s1..sN</code> to the 6 financial infographic archetypes (<code>skit_hook</code> disabled)'
+        : 'Assigns <code>s1</code> to <code>skit_hook</code> (2-stick-figure cold open) and <code>s2..sN</code> to 6 infographic archetypes';
+
+      document.getElementById('s5bTitle').innerHTML = state.planOnly
+        ? 'Clean Exit at <code>stage: "planned"</code> (<code>--plan-only</code>)'
+        : 'SHA-256 Speech Cache Hit (<code>runs/.speech/</code>)';
+
+      const resText = state.finalQuality ? 'final.mp4 (1080×1920)' : 'draft.mp4 (540×960)';
+      document.getElementById('chipMp4Out').textContent = resText;
+
+      // Connectors dimming
+      document.getElementById('connAfterS2').classList.toggle('dim', isRenderOnly);
+      document.getElementById('connAfterS3').classList.toggle('dim', isRenderOnly);
+      document.getElementById('connAfterS4').classList.toggle('dim', isRenderOnly);
+      document.getElementById('connAfterS5').classList.toggle('dim', isRenderOnly || state.planOnly);
+      document.getElementById('connAfterS6').classList.toggle('dim', isRenderOnly || state.planOnly);
+
+      // Command preview & counters
+      let cmd = '';
+      if (state.mode === 'generate') {
+        const flags = ['--topic "How Costco profits from memberships"'];
+        if (state.noResearch) flags.push('--no-research');
+        if (state.noSkit) flags.push('--no-skit');
+        if (state.planOnly) flags.push('--plan-only');
+        if (state.finalQuality) flags.push('--quality final');
+        cmd = 'npm run generate -- ' + flags.join(' ');
+      } else if (state.mode === 'resume') {
+        cmd = 'npm run resume -- --run run-8f3a1c...';
+      } else {
+        cmd = 'npm run render -- --run run-8f3a1c...' + (state.finalQuality ? ' --quality final' : '');
+      }
+      document.getElementById('cliPreviewText').textContent = cmd;
+
+      const geminiCount = isRenderOnly ? '0' : (state.noResearch ? '2 (up to 6 w/ retries)' : '3 (up to 7 w/ retries)');
+      const ttsCount = (isRenderOnly || state.planOnly || state.cacheHit) ? '0' : '1';
+      const outLabel = (!isRenderOnly && state.planOnly)
+        ? 'storyboard.json (no MP4)'
+        : (state.finalQuality ? '1080×1920 final.mp4' : '540×960 draft.mp4');
+
+      document.getElementById('statGemini').textContent = isResume ? '0–3 (uncompleted only)' : geminiCount;
+      document.getElementById('statTTS').textContent = ttsCount;
+      document.getElementById('statOutput').textContent = outLabel;
+    }
+
+    document.querySelectorAll('.node-card').forEach(card => {
+      card.addEventListener('click', () => selectStage(card.dataset.stage));
+    });
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        updateSimulation();
+      });
+    });
+
+    const bindCheck = (id, key) => {
+      const input = document.getElementById(id);
+      input.addEventListener('change', () => {
+        state[key] = input.checked;
+        input.parentElement.classList.toggle('checked', input.checked);
+        updateSimulation();
+      });
+    };
+    bindCheck('chkNoResearch', 'noResearch');
+    bindCheck('chkNoSkit', 'noSkit');
+    bindCheck('chkPlanOnly', 'planOnly');
+    bindCheck('chkCacheHit', 'cacheHit');
+    bindCheck('chkFinalQuality', 'finalQuality');
+
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      e.target.textContent = next === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+    });
+
+    selectStage('s1');
+    updateSimulation();
+  </script>
+</body>
+</html>

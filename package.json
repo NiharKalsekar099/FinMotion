@@ -1,0 +1,38 @@
+{
+  "name": "finmotion",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "dev:remotion": "remotion studio src/index.ts",
+    "generate": "tsx src/cli.ts generate",
+    "resume": "tsx src/cli.ts resume",
+    "render": "tsx src/cli.ts render",
+    "test": "tsx --test tests/*.test.ts",
+    "render:smoke": "remotion render src/index.ts ExplainerVideo out/smoke.mp4 --codec=h264 --muted",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/s3-request-presigner": "^3.1185.0",
+    "@google/genai": "3.7.0",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "lucide-react": "^1.88.0",
+    "next": "^16.5.0",
+    "postcss": "^8.5.34",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548",
+    "tailwindcss": "^4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "zod": "4.6.7"
+  }
+}

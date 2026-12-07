@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  /* Warm Paper & Editorial Cobalt Palette (Stitch Canonical Tokens) */
+  --color-paper-bg: #FAF8F5;
+  --color-obsidian-bg: #FAF8F5;
+  --color-on-obsidian-bg: #111827;
+
+  --color-card-surface: #FFFFFF;
+  --color-on-card-surface: #111827;
+
+  --color-surface-elevated: #F3F4F8;
+  --color-on-surface-elevated: #111827;
+
+  --color-hairline-border: #D6DBF0;
+  --color-text-primary: #111827;
+  --color-text-muted: #4B5563;
+
+  --color-cobalt: #2563EB;
+  --color-on-cobalt: #FFFFFF;
+  --color-cobalt-tint: #EEF2FF;
+  --color-on-cobalt-tint: #1D4ED8;
+  --color-cobalt-border: #B8C4F5;
+
+  /* Stitch aliases mapped to Cobalt so Stitch classes resolve 1:1 */
+  --color-emerald-mint: #2563EB;
+  --color-on-emerald-mint: #FFFFFF;
+  --color-emerald-tint: #EEF2FF;
+  --color-on-emerald-tint: #1D4ED8;
+  --color-emerald-border: #B8C4F5;
+
+  --color-warm-amber: #FBBF24;
+  --color-on-warm-amber: #111827;
+  --color-amber-tint: #FEF3C7;
+  --color-on-amber-tint: #92400E;
+
+  --color-success: #059669;
+  --color-on-success: #1C1C1C;
+  --color-success-tint: #ECFDF5;
+  --color-on-success-tint: #065F46;
+
+  --color-error: #DC2626;
+  --color-on-error: #FFFFFF;
+  --color-error-tint: #FEF2F2;
+  --color-on-error-tint: #991B1B;
+
+  /* Typography Families */
+  --font-display: var(--font-inter), "Inter", sans-serif;
+  --font-headline: var(--font-inter), "Inter", sans-serif;
+  --font-title: var(--font-geist), "Geist", sans-serif;
+  --font-body: var(--font-geist), "Geist", sans-serif;
+  --font-label: var(--font-geist), "Geist", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", monospace;
+}
+
+@layer utilities {
+  .bg-dot-grid {
+    background-image: radial-gradient(#D6DBF0 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .text-display-lg {
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -1px;
+    font-weight: 700;
+  }
+  .text-headline-lg {
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.5px;
+    font-weight: 600;
+  }
+  .text-headline-md {
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.3px;
+    font-weight: 600;
+  }
+  .text-title-sm {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.1px;
+    font-weight: 500;
+  }
+  .text-body-md {
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+  }
+  .text-label-md {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+  .text-label-sm {
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.2px;
+    font-weight: 500;
+  }
+  .text-mono-sm {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+}

@@ -1,0 +1,29 @@
+# Local toolchains & agent configs
+.tools/
+.agents/
+node_modules/
+
+# Secrets & environment files (never commit; keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Generated video/audio outputs, run checkpoints & local studio state
+out/
+runs/
+.studio-data/
+*.mp4
+*.mp3
+*.wav
+*.partial.*
+
+# Next.js & TypeScript build caches
+.next/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Exported UI design dumps & OS logs
+stitch_finmotion_studio_workspace/
+*.log
+.DS_Store
+Thumbs.db
