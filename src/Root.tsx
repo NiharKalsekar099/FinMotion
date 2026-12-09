@@ -10,7 +10,11 @@ export const RemotionRoot = () => (
       height={1920}
       fps={30}
       durationInFrames={showcaseTimeline.frames}
-      defaultProps={{ timeline: showcaseTimeline, hasAudio: false }}
+      defaultProps={{
+        timeline: showcaseTimeline,
+        hasAudio: false,
+        audioUrl: undefined as string | undefined,
+      }}
       calculateMetadata={({ props }) => ({ durationInFrames: props.timeline.frames })}
     />
   </>

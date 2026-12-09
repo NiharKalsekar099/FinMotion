@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {NextResponse} from 'next/server';
+import {scheduleBackgroundStudioRun} from '../../../src/cloud/background';
 import {
   apiError,
   encryptedInstagramAccountSchema,
@@ -8,6 +9,7 @@ import {
   storageKeys,
   type ProjectDocument,
 } from '../../../src/cloud/contracts';
+import {claimPendingRun} from '../../../src/cloud/orchestrator';
 import {getStudioStorage, upsertProjectIndexSummary} from '../../../src/cloud/storage';
 import {inputSchema} from '../../../src/pipeline/lesson';
 
@@ -110,23 +112,39 @@ export async function POST(request: Request) {
     ifNoneMatchStar: true,
   });
 
-  await upsertProjectIndexSummary(storage, {
-    id: projectId,
-    topic: lesson.topic,
-    kicker: 'TOPIC BRIEF',
-    duration: lesson.duration,
-    theme: lesson.theme,
-    status: 'draft_ready',
-    publishStatus: 'NONE',
-    activeRunId: null,
-    updatedAt: now,
+  const url = new URL(request.url);
+  const autoStart = url.searchParams.get('autoStart') !== 'false';
+
+  if (!autoStart) {
+    await upsertProjectIndexSummary(storage, {
+      id: projectId,
+      topic: lesson.topic,
+      kicker: 'TOPIC BRIEF',
+      duration: lesson.duration,
+      theme: lesson.theme,
+      status: 'draft_ready',
+      publishStatus: 'NONE',
+      activeRunId: null,
+      updatedAt: now,
+    });
+
+    return NextResponse.json({projectId, project: projectDoc}, {status: 201});
+  }
+
+  const {run} = await claimPendingRun({
+    storage,
+    projectId,
+    mode: 'generate',
+    input: lesson,
   });
+  scheduleBackgroundStudioRun(storage, projectId, run.id);
 
   return NextResponse.json(
     {
       projectId,
-      project: projectDoc,
+      runId: run.id,
+      stage: run.stage,
     },
-    {status: 201},
+    {status: 202},
   );
 }

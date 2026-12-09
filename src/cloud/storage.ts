@@ -101,8 +101,8 @@ export class LocalDiskStudioStorage implements StudioStorage {
   private readonly rootDir: string;
   private readonly keyLocks = new Map<string, Promise<void>>();
 
-  constructor(rootDir = resolve('.studio-data')) {
-    this.rootDir = resolve(rootDir);
+  constructor(rootDir = join(process.cwd(), '.studio-data')) {
+    this.rootDir = resolve(/* turbopackIgnore: true */ rootDir);
     mkdirSync(this.rootDir, {recursive: true});
   }
 
@@ -111,7 +111,7 @@ export class LocalDiskStudioStorage implements StudioStorage {
     if (!clean || clean.includes('..') || clean.includes('\\')) {
       throw new Error(`Unsafe storage key: "${key}"`);
     }
-    const full = resolve(this.rootDir, normalize(clean));
+    const full = resolve(/* turbopackIgnore: true */ this.rootDir, normalize(clean));
     const rootWithSep = this.rootDir.endsWith(sep) ? this.rootDir : this.rootDir + sep;
     if (full !== this.rootDir && !full.startsWith(rootWithSep)) {
       throw new Error(`Path escapes storage root: "${key}"`);
@@ -450,7 +450,7 @@ export function getStudioStorage(env: NodeJS.ProcessEnv = process.env): StudioSt
 
   const customDir = env.STUDIO_LOCAL_DATA_DIR?.trim();
   if (customDir) {
-    return new LocalDiskStudioStorage(resolve(customDir));
+    return new LocalDiskStudioStorage(resolve(/* turbopackIgnore: true */ customDir));
   }
   if (!cachedDefaultStorage || cachedDefaultStorage.backend !== 'local') {
     cachedDefaultStorage = new LocalDiskStudioStorage();

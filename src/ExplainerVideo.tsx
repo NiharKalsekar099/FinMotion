@@ -211,7 +211,15 @@ function RenderScene({
   }
 }
 
-export function ExplainerVideo({timeline, hasAudio = false}: {timeline: Timeline; hasAudio?: boolean}) {
+export function ExplainerVideo({
+  timeline,
+  hasAudio = false,
+  audioUrl,
+}: {
+  timeline: Timeline;
+  hasAudio?: boolean;
+  audioUrl?: string;
+}) {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const palette = PALETTES[timeline.theme ?? 'dark'];
@@ -251,7 +259,9 @@ export function ExplainerVideo({timeline, hasAudio = false}: {timeline: Timeline
         backgroundSize: '72px 72px',
       }}
     >
-      {hasAudio && timeline.words.length > 0 && <Html5Audio src={staticFile('voiceover.mp3')} />}
+      {hasAudio && timeline.words.length > 0 && (
+        <Html5Audio src={audioUrl || staticFile('voiceover.mp3')} />
+      )}
 
       {/* Top Header & Progress Safe Zone */}
       <div style={{position: 'absolute', top: 68, left: 68, right: 68}}>

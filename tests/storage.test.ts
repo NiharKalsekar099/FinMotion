@@ -202,7 +202,7 @@ test('projects CRUD API creates, lists, loads, and protects active runs on delet
     assert.equal(emptyData.instagram.connected, false);
 
     const createRes = await createProject(
-      new Request('http://localhost:3000/api/projects', {
+      new Request('http://localhost:3000/api/projects?autoStart=false', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({topic: 'Why Apple holds 160B in cash', duration: 25}),

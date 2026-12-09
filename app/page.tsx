@@ -13,11 +13,13 @@ import type {
   RunStage,
 } from '../src/cloud/contracts';
 import type {Source, Storyboard, Timeline} from '../src/pipeline/lesson';
+import {ErrorRecoveryBanner} from './components/ErrorRecoveryBanner';
 import {PipelineStepper} from './components/PipelineStepper';
 import {ReelPreviewPane} from './components/ReelPreviewPane';
 import {ScriptSourcesInspector} from './components/ScriptSourcesInspector';
 import {Sidebar, type InstagramBadgeState} from './components/Sidebar';
 import {TopicComposer} from './components/TopicComposer';
+import {VideoReviewCard} from './components/VideoReviewCard';
 
 interface ActiveRunView {
   id: string;
@@ -122,6 +124,49 @@ export default function StudioWorkspacePage() {
     })();
   }, [loadSidebar, loadProjectDetail]);
 
+  // Live 2s polling while a run is active (`queued..render`)
+  useEffect(() => {
+    if (!selectedId || !pendingRun || pendingRun.stage === 'verified' || pendingRun.stage === 'failed') {
+      return;
+    }
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/projects/${selectedId}/runs/${pendingRun.id}`);
+        if (res.status === 404) {
+          await loadSidebar();
+          await loadProjectDetail(selectedId);
+          return;
+        }
+        if (!res.ok) return;
+        const status = (await res.json()) as {
+          runId: string;
+          mode: RunMode;
+          stage: RunStage;
+          renderProgress: number;
+          error: RunError | null;
+        };
+
+        if (status.stage === 'verified' || status.stage === 'failed') {
+          await loadSidebar();
+          await loadProjectDetail(selectedId);
+        } else {
+          setPendingRun({
+            id: status.runId,
+            mode: status.mode,
+            stage: status.stage,
+            renderProgress: status.renderProgress,
+            error: status.error,
+          });
+        }
+      } catch {
+        // Ignore transient network hiccups during polling
+      }
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [selectedId, pendingRun, loadSidebar, loadProjectDetail]);
+
   function handleNewVideo() {
     setSelectedId(null);
     setProject(null);
@@ -156,52 +201,92 @@ export default function StudioWorkspacePage() {
     }
   }
 
-  async function handleGenerate() {
-    if (submitting || topic.trim().length < 3) return;
+  async function triggerGenerate(overrideTopic?: string, overrideSettings?: ProjectSettings) {
+    const targetTopic = (overrideTopic ?? topic).trim();
+    const targetSettings = overrideSettings ?? settings;
+    if (submitting || targetTopic.length < 3) return;
     setSubmitting(true);
     setUiNotice(null);
+
     try {
-      // If no project selected yet, create it; if selected, trigger generate endpoint (wired in Slice 08)
       if (!selectedId) {
         const res = await fetch('/api/projects', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({
-            topic: topic.trim(),
-            ...settings,
+            topic: targetTopic,
+            ...targetSettings,
             quality: 'draft',
           }),
         });
         const data = (await res.json().catch(() => ({}))) as {
           projectId?: string;
-          runId?: string;
           error?: {message?: string};
         };
         if (!res.ok || !data.projectId) {
-          setUiNotice(data.error?.message ?? 'Failed to initialize project.');
+          setUiNotice(data.error?.message ?? 'Failed to start generation.');
           return;
         }
         await loadSidebar();
         await loadProjectDetail(data.projectId);
-        if (!data.runId) {
-          setUiNotice('Project brief saved! Live Gemini + ElevenLabs synthesis activates in Phase C (Slice 08).');
-        }
       } else {
-        const genRes = await fetch(`/api/projects/${selectedId}/generate`, {
+        const res = await fetch(`/api/projects/${selectedId}/generate`, {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({topic: topic.trim(), ...settings, quality: 'draft'}),
+          body: JSON.stringify({
+            topic: targetTopic,
+            ...targetSettings,
+            quality: 'draft',
+          }),
         });
-        if (genRes.status === 404) {
-          setUiNotice('Project settings ready — live pipeline orchestrator lands in Phase C (Slice 08).');
-        } else if (genRes.ok) {
-          await loadSidebar();
-          await loadProjectDetail(selectedId);
-        } else {
-          const err = (await genRes.json().catch(() => ({}))) as {error?: {message?: string}};
-          setUiNotice(err.error?.message ?? 'Generation request failed.');
+        const data = (await res.json().catch(() => ({}))) as {error?: {message?: string}};
+        if (!res.ok) {
+          setUiNotice(data.error?.message ?? 'Failed to start generation.');
+          return;
         }
+        await loadSidebar();
+        await loadProjectDetail(selectedId);
       }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleReroll(action: 'storyboard' | 'theme') {
+    if (!selectedId || submitting) return;
+    setSubmitting(true);
+    setUiNotice(null);
+    try {
+      const res = await fetch(`/api/projects/${selectedId}/reroll`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action}),
+      });
+      const data = (await res.json().catch(() => ({}))) as {error?: {message?: string}};
+      if (!res.ok) {
+        setUiNotice(data.error?.message ?? 'Re-roll request failed.');
+        return;
+      }
+      await loadSidebar();
+      await loadProjectDetail(selectedId);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleUpgradeFinal() {
+    if (!selectedId || submitting) return;
+    setSubmitting(true);
+    setUiNotice(null);
+    try {
+      const res = await fetch(`/api/projects/${selectedId}/upgrade`, {method: 'POST'});
+      const data = (await res.json().catch(() => ({}))) as {error?: {message?: string}};
+      if (!res.ok) {
+        setUiNotice(data.error?.message ?? '1080p upgrade request failed.');
+        return;
+      }
+      await loadSidebar();
+      await loadProjectDetail(selectedId);
     } finally {
       setSubmitting(false);
     }
@@ -213,7 +298,9 @@ export default function StudioWorkspacePage() {
     router.refresh();
   }
 
-  const isRunning = Boolean(pendingRun && pendingRun.stage !== 'verified' && pendingRun.stage !== 'failed');
+  const isRunning = Boolean(
+    pendingRun && pendingRun.stage !== 'verified' && pendingRun.stage !== 'failed',
+  );
   const isBusy = submitting || isRunning;
   const isEmptyWorkspace = projects.length === 0 && !selectedId;
 
@@ -240,11 +327,13 @@ export default function StudioWorkspacePage() {
       ? 'INSPECTOR'
       : isRunning
         ? 'PIPELINE'
-        : activeRun
-          ? 'REVIEW'
-          : isEmptyWorkspace
-            ? `0 / 10`
-            : 'PRE_GEN';
+        : project?.lastError
+          ? 'RECOVERY'
+          : activeRun
+            ? 'REVIEW'
+            : isEmptyWorkspace
+              ? '0 / 10'
+              : 'PRE_GEN';
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[240px_1fr_340px] bg-obsidian-bg">
@@ -280,6 +369,27 @@ export default function StudioWorkspacePage() {
             </div>
           )}
 
+          {/* Error & Recovery Banner (99 // RECOVERY_MODE) */}
+          {!isRunning && (project?.lastError || instagram.needsReconnect) && (
+            <ErrorRecoveryBanner
+              error={project?.lastError ?? null}
+              hasPreviousVerifiedVideo={Boolean(activeRun)}
+              igNeedsReconnect={instagram.needsReconnect}
+              igUsername={instagram.username}
+              isBusy={isBusy}
+              onRetry={() => void triggerGenerate()}
+              onContinueWithoutResearch={() => {
+                const nextSettings = {...settings, research: false};
+                setSettings(nextSettings);
+                void triggerGenerate(topic, nextSettings);
+              }}
+              onRerollVisuals={activeRun ? () => void handleReroll('storyboard') : undefined}
+              onReconnectIg={() => {
+                window.location.href = '/api/instagram/connect';
+              }}
+            />
+          )}
+
           {centerView === 'inspector' && activeRun ? (
             <ScriptSourcesInspector
               topic={project?.topic ?? topic}
@@ -291,25 +401,42 @@ export default function StudioWorkspacePage() {
             />
           ) : (
             <>
-              <TopicComposer
-                isEmptyWorkspace={isEmptyWorkspace}
-                projectTitle={project?.topic}
-                statusBadge={
-                  activeRun?.media.hasFinal
-                    ? '1080p Ready'
-                    : activeRun
-                      ? 'Draft Ready'
+              {activeRun && !isRunning ? (
+                <VideoReviewCard
+                  topic={project?.topic ?? topic}
+                  settings={settings}
+                  sceneCount={activeRun.timeline?.scenes.length ?? activeRun.storyboard?.scenes.length ?? 0}
+                  durationSec={activeRun.media.durationSec}
+                  hasFinal={activeRun.media.hasFinal}
+                  isBusy={isBusy}
+                  onRerollVisuals={() => void handleReroll('storyboard')}
+                  onSwitchTheme={() => void handleReroll('theme')}
+                  onUpgradeFinal={() => void handleUpgradeFinal()}
+                  onRegenerateAll={(nextTopic, nextSettings) => {
+                    setTopic(nextTopic);
+                    setSettings(nextSettings);
+                    void triggerGenerate(nextTopic, nextSettings);
+                  }}
+                />
+              ) : (
+                <TopicComposer
+                  isEmptyWorkspace={isEmptyWorkspace}
+                  projectTitle={project?.topic}
+                  statusBadge={
+                    isRunning
+                      ? `${Math.round((pendingRun?.renderProgress ?? 0) * 100 || 12)}% · ACTIVE`
                       : selectedId
                         ? 'Draft Brief'
                         : '9:16 · Reel'
-                }
-                topic={topic}
-                settings={settings}
-                isBusy={isBusy}
-                onTopicChange={setTopic}
-                onSettingsChange={setSettings}
-                onGenerate={handleGenerate}
-              />
+                  }
+                  topic={topic}
+                  settings={settings}
+                  isBusy={isBusy}
+                  onTopicChange={setTopic}
+                  onSettingsChange={setSettings}
+                  onGenerate={() => void triggerGenerate()}
+                />
+              )}
 
               <PipelineStepper
                 stage={currentStage}
@@ -365,6 +492,8 @@ export default function StudioWorkspacePage() {
         postPackage={activeRun?.postPackage ?? null}
         publishStatus={project?.publish.status ?? 'NONE'}
         igConnected={instagram.connected}
+        onRerollVisuals={activeRun ? () => void handleReroll('storyboard') : undefined}
+        onUpgradeFinal={activeRun ? () => void handleUpgradeFinal() : undefined}
         isBusy={isBusy}
       />
     </div>
